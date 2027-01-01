@@ -6,10 +6,105 @@ export interface Translations {
     dashboard: string;
     tasks: string;
     routine: string;
+    calendar: string;
+    focus: string;
+    cgpa: string;
     notes: string;
     profile: string;
     admin: string;
+    more: string;
     signOut: string;
+  };
+  pwa: {
+    install: string;
+    installShort: string;
+    installIOS: string;
+    iosTitle: string;
+    iosStep1: string;
+    iosStep2: string;
+    offline: string;
+  };
+  charts: {
+    weeklyTitle: string;
+    focusTab: string;
+    tasksTab: string;
+    minutesThisWeek: string;
+    tasksThisWeek: string;
+  };
+  focus: {
+    title: string;
+    subtitle: string;
+    modes: {
+      focus: string;
+      shortBreak: string;
+      longBreak: string;
+    };
+    subjectLabel: string;
+    subjectPlaceholder: string;
+    customMinutes: string;
+    start: string;
+    pause: string;
+    resume: string;
+    reset: string;
+    completeNow: string;
+    todayMinutes: string;
+    totalSessions: string;
+    historyHeading: string;
+    emptyHistory: string;
+    emptyHistoryDesc: string;
+    sessionSavedToast: string;
+    sessionDeletedToast: string;
+    breakDoneToast: string;
+    deleteSession: string;
+    minutesShort: string;
+    generalStudy: string;
+  };
+  calendar: {
+    title: string;
+    subtitle: string;
+    today: string;
+    prevMonth: string;
+    nextMonth: string;
+    tasksDueOn: string;
+    noTasksDay: string;
+    noTasksDayDesc: string;
+    addTaskOnDay: string;
+    weekdaysShort: string[];
+    totalDueMonth: string;
+  };
+  cgpa: {
+    title: string;
+    subtitle: string;
+    cumulativeGpa: string;
+    totalCredits: string;
+    totalCourses: string;
+    addCourse: string;
+    editCourse: string;
+    deleteCourse: string;
+    deleteConfirmTitle: string;
+    deleteConfirmDesc: string;
+    semesterGpa: string;
+    allSemesters: string;
+    unassignedSemester: string;
+    fields: {
+      code: string;
+      codePlaceholder: string;
+      name: string;
+      namePlaceholder: string;
+      semester: string;
+      semesterPlaceholder: string;
+      credits: string;
+      gradePreset: string;
+      gradePoint: string;
+    };
+    emptyTitle: string;
+    emptyDesc: string;
+    createdToast: string;
+    updatedToast: string;
+    deletedToast: string;
+    invalidNumbers: string;
+    creditsLabel: string;
+    scaleNote: string;
   };
   landing: {
     featuresNav: string;
@@ -34,6 +129,9 @@ export interface Translations {
       value: string;
       label: string;
     }[];
+    previewLabelFocus: string;
+    previewLabelCgpa: string;
+    previewLabelWeek: string;
     privacyTitle: string;
     privacyDesc: string;
     footerCopy: string;
@@ -64,6 +162,7 @@ export interface Translations {
     allCaughtUp: string;
     allCaughtUpDesc: string;
     quickAddNote: string;
+    quickFocus: string;
     nextClass: string;
     completedAll: string;
   };
@@ -272,57 +371,155 @@ export interface Translations {
 
 export const TRANSLATIONS: Record<LanguageCode, Translations> = {
   en: {
-    appName: 'Study Hub',
+    appName: 'Pathshala',
     nav: {
       dashboard: 'Dashboard',
       tasks: 'Tasks',
       routine: 'Routine',
+      calendar: 'Calendar',
+      focus: 'Focus',
+      cgpa: 'CGPA',
       notes: 'Notes',
       profile: 'Profile',
       admin: 'Admin',
+      more: 'More',
       signOut: 'Sign out',
+    },
+    pwa: {
+      install: 'Install Pathshala',
+      installShort: 'Install app',
+      installIOS: 'Add to Home',
+      iosTitle: 'Install Pathshala on iOS',
+      iosStep1: '1. Tap the Share button in Safari’s toolbar.',
+      iosStep2: '2. Scroll down and select “Add to Home Screen”.',
+      offline: 'Offline mode — showing cached app.',
+    },
+    charts: {
+      weeklyTitle: 'Weekly progress',
+      focusTab: 'Focus',
+      tasksTab: 'Tasks',
+      minutesThisWeek: 'min studied (7 days)',
+      tasksThisWeek: 'tasks done (7 days)',
+    },
+    focus: {
+      title: 'Focus timer',
+      subtitle: 'Stay deeply engaged with Pomodoro intervals and automatic study logs.',
+      modes: {
+        focus: 'Focus',
+        shortBreak: 'Short break',
+        longBreak: 'Long break',
+      },
+      subjectLabel: 'Subject or goal',
+      subjectPlaceholder: 'e.g. Algorithms revision',
+      customMinutes: 'Focus length',
+      start: 'Start',
+      pause: 'Pause',
+      resume: 'Resume',
+      reset: 'Reset',
+      completeNow: 'Log session',
+      todayMinutes: 'Studied today',
+      totalSessions: 'Total sessions',
+      historyHeading: 'Recent study history',
+      emptyHistory: 'No focus sessions recorded yet',
+      emptyHistoryDesc: 'Complete a Pomodoro interval to start building your study streak.',
+      sessionSavedToast: 'Focus session saved',
+      sessionDeletedToast: 'Session removed',
+      breakDoneToast: 'Break finished — ready to focus again',
+      deleteSession: 'Delete session',
+      minutesShort: 'min',
+      generalStudy: 'Focused study',
+    },
+    calendar: {
+      title: 'Deadline calendar',
+      subtitle: 'See every upcoming assignment and exam date across the month.',
+      today: 'Today',
+      prevMonth: 'Previous month',
+      nextMonth: 'Next month',
+      tasksDueOn: 'Due on',
+      noTasksDay: 'No deadlines on this date',
+      noTasksDayDesc: 'A clear day to study ahead or add a new deadline below.',
+      addTaskOnDay: 'Add task on this date',
+      weekdaysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+      totalDueMonth: 'due this month',
+    },
+    cgpa: {
+      title: 'CGPA calculator',
+      subtitle: 'Track courses, credits, and grade points across semesters in real time.',
+      cumulativeGpa: 'Cumulative GPA',
+      totalCredits: 'Total credits',
+      totalCourses: 'Courses',
+      addCourse: 'Add course',
+      editCourse: 'Edit course',
+      deleteCourse: 'Delete course',
+      deleteConfirmTitle: 'Remove this course?',
+      deleteConfirmDesc: 'It will be removed from your CGPA calculation.',
+      semesterGpa: 'SGPA',
+      allSemesters: 'All semesters',
+      unassignedSemester: 'General',
+      fields: {
+        code: 'Course code',
+        codePlaceholder: 'e.g. CSE 203',
+        name: 'Course name',
+        namePlaceholder: 'e.g. Data Structures',
+        semester: 'Semester',
+        semesterPlaceholder: 'e.g. Spring 2027',
+        credits: 'Credits',
+        gradePreset: 'Grade letter',
+        gradePoint: 'Grade point (0–4)',
+      },
+      emptyTitle: 'No courses added yet',
+      emptyDesc: 'Add your completed or current courses to calculate live SGPA and CGPA.',
+      createdToast: 'Course added',
+      updatedToast: 'Course updated',
+      deletedToast: 'Course removed',
+      invalidNumbers: 'Enter valid credits (0.5–15) and grade point (0–4.00).',
+      creditsLabel: 'cr',
+      scaleNote: 'Standard 4.00 scale',
     },
     landing: {
       featuresNav: 'Features',
-      workflowNav: 'Workflow',
+      workflowNav: 'Tools',
       privacyNav: 'Privacy',
       signInCta: 'Sign in with Google',
       signingIn: 'Connecting...',
-      heroKicker: 'Academic workspace for university students',
-      heroTitle: 'Every lecture, deadline, and note in calm order.',
+      heroKicker: 'Installable academic studio for university students',
+      heroTitle: 'Your entire semester, quietly mastered.',
       heroSubtitle:
-        'Plan your weekly routine, finish assignments ahead of time, and keep searchable lecture notes synced instantly across your phone and laptop.',
+        'Plan weekly routines, track deadlines on a calendar, run Pomodoro focus sessions, calculate live CGPA, and keep searchable notes synced in real time.',
       heroPrimaryCta: 'Continue with Google',
-      heroSecondaryCta: 'See how it works',
-      featureHeading: 'Built for the real rhythm of a semester.',
+      heroSecondaryCta: 'Explore Pathshala',
+      featureHeading: 'Everything a serious student needs, minus the noise.',
       featureSubheading:
-        'Everything stays fast, private, and uncluttered—whether you are checking your next room between classes or revising for finals.',
+        'Designed to stay fast on every phone, calm in bright daylight or late-night dark mode, and fluent in both English and Bangla.',
       features: [
         {
-          title: 'Focused Task Tracking',
-          desc: 'Set deadlines, course labels, and priorities. Filter pending work in one tap and feel each completed checkmark settle smoothly.',
+          title: 'Tasks & Deadline Calendar',
+          desc: 'Prioritize assignments, inspect monthly deadlines at a glance, and complete items with crisp visual feedback.',
         },
         {
-          title: 'Weekly Class Routine',
-          desc: 'Switch effortlessly between days from Saturday to Friday with room numbers, instructor details, and exact start and end times.',
+          title: 'Focus Timer & Progress Charts',
+          desc: 'Run smooth Pomodoro intervals that automatically log daily study time and chart your weekly momentum.',
         },
         {
-          title: 'Searchable Study Notes',
-          desc: 'Capture clean lecture notes, pin essential exam sheets to the top, and filter instantly by course or keyword.',
+          title: 'Routine, Notes & CGPA',
+          desc: 'Keep your class timetable, pinned lecture notes, and live semester-by-semester CGPA together under one roof.',
         },
       ],
-      workspaceTitle: 'Private by default, synced in real time.',
+      workspaceTitle: 'Fast, offline-ready, and synced under your account.',
       workspaceDesc:
-        'Your tasks, class schedule, and lecture notes are stored exclusively under your personal account path with strict owner-only database rules.',
+        'Install Pathshala directly onto your phone or laptop home screen. Your private tasks, routines, notes, study sessions, and grades remain strictly owner-only.',
       highlights: [
-        { value: 'Real-time', label: 'Instant cloud sync' },
-        { value: 'EN / বাংলা', label: 'Bilingual interface' },
-        { value: 'Light & Dark', label: 'Adaptive workspace themes' },
+        { value: 'Real-time', label: 'Synced with Google Sign-In' },
+        { value: 'EN / বাংলা', label: 'Complete bilingual interface' },
+        { value: 'PWA Ready', label: 'Installable on mobile & desktop' },
       ],
+      previewLabelFocus: 'Focus timer',
+      previewLabelCgpa: 'Live CGPA',
+      previewLabelWeek: 'Weekly rhythm',
       privacyTitle: 'Your academic life belongs only to you.',
       privacyDesc:
-        'Sign in securely with Google. No third-party tracking, no shared feeds, and zero secret keys required in the browser.',
-      footerCopy: 'Study Hub — Crafted for focused university study.',
+        'Sign in securely with Google. Private study records are enforced by owner-only database rules—never shared and never tracked.',
+      footerCopy: 'Pathshala — Crafted for focused university study.',
       authErrorTitle: 'Sign-in could not be completed',
       authPopupClosed: 'The sign-in window was closed before completing. Please try again.',
     },
@@ -350,13 +547,14 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       allCaughtUp: 'All tasks are complete',
       allCaughtUpDesc: 'Nothing pending right now. Add an upcoming assignment when you are ready.',
       quickAddNote: 'New note',
+      quickFocus: 'Focus',
       nextClass: 'Next',
       completedAll: 'All scheduled tasks done',
     },
     admin: {
       title: 'Admin panel',
       subtitle: 'Monitor registered students and publish dashboard announcements.',
-      privacyNotice: 'Private student notes, tasks, and routines are strictly inaccessible to admins by database security rules.',
+      privacyNotice: 'Private student notes, tasks, routines, focus history, and CGPA records are strictly inaccessible to admins by database security rules.',
       totalUsers: 'Total users',
       activeRecently: 'Active (7 days)',
       publishedAnnouncements: 'Announcements',
@@ -570,63 +768,161 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       seededToast: 'Sample starter items added',
     },
     errorBoundary: {
-      title: 'Study Hub ran into an error',
+      title: 'Pathshala ran into an error',
       description: 'An unexpected issue interrupted this view. Reloading usually fixes it.',
       reload: 'Reload app',
     },
   },
   bn: {
-    appName: 'স্টাডি হাব',
+    appName: 'পাঠশালা',
     nav: {
       dashboard: 'ড্যাশবোর্ড',
       tasks: 'টাস্ক',
       routine: 'রুটিন',
+      calendar: 'ক্যালেন্ডার',
+      focus: 'ফোকাস',
+      cgpa: 'সিজিপিএ',
       notes: 'নোটস',
       profile: 'প্রোফাইল',
       admin: 'অ্যাডমিন',
+      more: 'আরও',
       signOut: 'সাইন আউট',
+    },
+    pwa: {
+      install: 'পাঠশালা ইনস্টল করুন',
+      installShort: 'অ্যাপ ইনস্টল',
+      installIOS: 'হোম স্ক্রিনে যোগ',
+      iosTitle: 'iPhone / iPad-এ ইনস্টল করুন',
+      iosStep1: '১. Safari টুলবারের Share বাটনে ট্যাপ করুন।',
+      iosStep2: '২. নিচে স্ক্রোল করে “Add to Home Screen” নির্বাচন করুন।',
+      offline: 'অফলাইন মোড — ক্যাশ করা অ্যাপ ব্যবহৃত হচ্ছে।',
+    },
+    charts: {
+      weeklyTitle: 'সাপ্তাহিক অগ্রগতি',
+      focusTab: 'ফোকাস',
+      tasksTab: 'টাস্ক',
+      minutesThisWeek: 'মিনিট পড়া (৭ দিন)',
+      tasksThisWeek: 'টি কাজ সম্পন্ন (৭ দিন)',
+    },
+    focus: {
+      title: 'ফোকাস টাইমার',
+      subtitle: 'পোমোডোরো সেশন এবং স্বয়ংক্রিয় দৈনিক পড়ার হিসাবের মাধ্যমে মনোযোগ ধরে রাখুন।',
+      modes: {
+        focus: 'ফোকাস',
+        shortBreak: 'ছোট বিরতি',
+        longBreak: 'দীর্ঘ বিরতি',
+      },
+      subjectLabel: 'বিষয় বা লক্ষ্য',
+      subjectPlaceholder: 'যেমন: অ্যালগরিদম রিভিশন',
+      customMinutes: 'ফোকাস সময়',
+      start: 'শুরু',
+      pause: 'বিরতি',
+      resume: 'চালু করুন',
+      reset: 'রিসেট',
+      completeNow: 'সেশন সংরক্ষণ',
+      todayMinutes: 'আজকের পড়া',
+      totalSessions: 'মোট সেশন',
+      historyHeading: 'সাম্প্রতিক পড়ার ইতিহাস',
+      emptyHistory: 'এখনো কোনো ফোকাস সেশন নেই',
+      emptyHistoryDesc: 'একটি পোমোডোরো সেশন শেষ করলে এখানে দৈনিক হিসাব যোগ হবে।',
+      sessionSavedToast: 'ফোকাস সেশন সংরক্ষিত হয়েছে',
+      sessionDeletedToast: 'সেশন মুছে ফেলা হয়েছে',
+      breakDoneToast: 'বিরতি শেষ — আবার পড়ায় ফিরে আসুন',
+      deleteSession: 'সেশন মুছুন',
+      minutesShort: 'মিনিট',
+      generalStudy: 'মনোযোগী পড়াশোনা',
+    },
+    calendar: {
+      title: 'ডেডলাইন ক্যালেন্ডার',
+      subtitle: 'পুরো মাসের প্রতিটি অ্যাসাইনমেন্ট ও পরীক্ষার শেষ দিন এক নজরে দেখুন।',
+      today: 'আজ',
+      prevMonth: 'আগের মাস',
+      nextMonth: 'পরের মাস',
+      tasksDueOn: 'নির্ধারিত তারিখ',
+      noTasksDay: 'এই দিনে কোনো ডেডলাইন নেই',
+      noTasksDayDesc: 'এগিয়ে থাকার জন্য পড়তে পারেন অথবা নিচে নতুন টাস্ক যোগ করুন।',
+      addTaskOnDay: 'এই দিনে টাস্ক যোগ করুন',
+      weekdaysShort: ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'],
+      totalDueMonth: 'টি এই মাসে',
+    },
+    cgpa: {
+      title: 'সিজিপিএ ক্যালকুলেটর',
+      subtitle: 'সেমিস্টার অনুযায়ী কোর্স, ক্রেডিট ও গ্রেড পয়েন্ট দিয়ে লাইভ সিজিপিএ হিসাব করুন।',
+      cumulativeGpa: 'মোট সিজিপিএ',
+      totalCredits: 'মোট ক্রেডিট',
+      totalCourses: 'মোট কোর্স',
+      addCourse: 'কোর্স যোগ করুন',
+      editCourse: 'কোর্স সম্পাদনা',
+      deleteCourse: 'কোর্স মুছুন',
+      deleteConfirmTitle: 'এই কোর্সটি মুছে ফেলবেন?',
+      deleteConfirmDesc: 'কোর্সটি আপনার সিজিপিএ হিসাব থেকে বাদ যাবে।',
+      semesterGpa: 'এসজিপিএ',
+      allSemesters: 'সব সেমিস্টার',
+      unassignedSemester: 'সাধারণ',
+      fields: {
+        code: 'কোর্স কোড',
+        codePlaceholder: 'যেমন: CSE 203',
+        name: 'কোর্সের নাম',
+        namePlaceholder: 'যেমন: ডেটা স্ট্রাকচারস',
+        semester: 'সেমিস্টার',
+        semesterPlaceholder: 'যেমন: স্প্রিং ২০২৭',
+        credits: 'ক্রেডিট',
+        gradePreset: 'লেটার গ্রেড',
+        gradePoint: 'গ্রেড পয়েন্ট (০–৪)',
+      },
+      emptyTitle: 'এখনো কোনো কোর্স যোগ করা হয়নি',
+      emptyDesc: 'লাইভ এসজিপিএ ও সিজিপিএ দেখতে আপনার কোর্সগুলো যোগ করুন।',
+      createdToast: 'কোর্স যোগ করা হয়েছে',
+      updatedToast: 'কোর্স হালনাগাদ হয়েছে',
+      deletedToast: 'কোর্স মুছে ফেলা হয়েছে',
+      invalidNumbers: 'সঠিক ক্রেডিট (০.৫–১৫) এবং গ্রেড পয়েন্ট (০–৪.০০) দিন।',
+      creditsLabel: 'ক্রেডিট',
+      scaleNote: 'স্ট্যান্ডার্ড ৪.০০ স্কেল',
     },
     landing: {
       featuresNav: 'সুবিধাসমূহ',
-      workflowNav: 'কার্যপ্রণালী',
+      workflowNav: 'টুলস',
       privacyNav: 'নিরাপত্তা',
       signInCta: 'Google দিয়ে সাইন ইন',
       signingIn: 'সংযুক্ত হচ্ছে...',
-      heroKicker: 'বিশ্ববিদ্যালয় শিক্ষার্থীদের জন্য একাডেমিক প্ল্যানার',
-      heroTitle: 'প্রতিটি ক্লাস, ডেডলাইন এবং নোট থাকুক শান্ত শৃঙ্খলায়।',
+      heroKicker: 'বিশ্ববিদ্যালয় শিক্ষার্থীদের জন্য ইনস্টলযোগ্য একাডেমিক প্ল্যানার',
+      heroTitle: 'পুরো সেমিস্টার, এখন শান্ত ও গুছানো ছন্দে।',
       heroSubtitle:
-        'সাপ্তাহিক রুটিন সাজান, সময়মতো অ্যাসাইনমেন্ট শেষ করুন এবং সার্চযোগ্য লেকচার নোট মোবাইল ও ল্যাপটপে তাৎক্ষণিক সিঙ্ক রাখুন।',
+        'সাপ্তাহিক রুটিন, ক্যালেন্ডার ডেডলাইন, পোমোডোরো ফোকাস টাইমার, লাইভ সিজিপিএ ক্যালকুলেটর এবং সার্চযোগ্য নোটস—সবই রিয়েল-টাইম সিঙ্কে।',
       heroPrimaryCta: 'Google দিয়ে শুরু করুন',
-      heroSecondaryCta: 'কীভাবে কাজ করে দেখুন',
-      featureHeading: 'সেমিস্টারের বাস্তব ছন্দের জন্য তৈরি।',
+      heroSecondaryCta: 'পাঠশালা ঘুরে দেখুন',
+      featureHeading: 'মনোযোগী শিক্ষার্থীর প্রয়োজনীয় সবকিছু, অপ্রয়োজনীয় ভিড় ছাড়াই।',
       featureSubheading:
-        'ক্লাসের ফাঁকে পরবর্তী রুম দেখা হোক বা পরীক্ষার আগে রিভিশন—সবকিছু থাকবে দ্রুত, ব্যক্তিগত এবং গুছানো।',
+        'সব ধরনের ফোনে দ্রুত চলে, দিনের আলো বা রাতের ডার্ক মোডে চোখের জন্য আরামদায়ক, এবং বাংলা ও ইংরেজি দুই ভাষাতেই সম্পূর্ণ স্বাচ্ছন্দ্যময়।',
       features: [
         {
-          title: 'সহজ টাস্ক ট্র্যাকিং',
-          desc: 'ডেডলাইন, কোর্স ও অগ্রাধিকার নির্ধারণ করুন। এক ট্যাপে পেন্ডিং কাজ ফিল্টার করুন এবং কাজ শেষ হওয়ার মসৃণ অ্যানিমেশন উপভোগ করুন।',
+          title: 'টাস্ক ও ডেডলাইন ক্যালেন্ডার',
+          desc: 'অগ্রাধিকার ঠিক করুন, মাসজুড়ে সব ডেডলাইন এক নজরে দেখুন এবং মসৃণ অ্যানিমেশনে কাজ শেষ করুন।',
         },
         {
-          title: 'সাপ্তাহিক ক্লাস রুটিন',
-          desc: 'শনিবার থেকে শুক্রবার প্রতিটি দিনের রুম নম্বর, শিক্ষক ও ক্লাসের সঠিক সময় সহজেই দেখুন ও সম্পাদনা করুন।',
+          title: 'ফোকাস টাইমার ও সাপ্তাহিক চার্ট',
+          desc: 'পোমোডোরো সেশন চালান যা স্বয়ংক্রিয়ভাবে পড়ার সময় সংরক্ষণ করে এবং সাপ্তাহিক অগ্রগতি দেখায়।',
         },
         {
-          title: 'সার্চযোগ্য স্টাডি নোটস',
-          desc: 'লেকচার নোট সংরক্ষণ করুন, গুরুত্বপূর্ণ শিট পিন করে উপরে রাখুন এবং বিষয় বা কিওয়ার্ড দিয়ে মুহূর্তেই খুঁজে নিন।',
+          title: 'রুটিন, নোটস ও সিজিপিএ',
+          desc: 'ক্লাস রুটিন, পিন করা লেকচার নোট এবং সেমিস্টারভিত্তিক সিজিপিএ হিসাব রাখুন একই জায়গায়।',
         },
       ],
-      workspaceTitle: 'সম্পূর্ণ ব্যক্তিগত, তাৎক্ষণিক রিয়েল-টাইম সিঙ্ক।',
+      workspaceTitle: 'দ্রুত, অফলাইন-প্রস্তুত এবং আপনার অ্যাকাউন্টে সুরক্ষিত।',
       workspaceDesc:
-        'আপনার টাস্ক, রুটিন এবং নোট কেবল আপনার ব্যক্তিগত Google অ্যাকাউন্টের অধীনেই সুরক্ষিত থাকে।',
+        'পাঠশালা সরাসরি ফোন বা ল্যাপটপের হোম স্ক্রিনে ইনস্টল করুন। আপনার ব্যক্তিগত টাস্ক, রুটিন, নোট, ফোকাস ইতিহাস ও সিজিপিএ কেবল আপনারই থাকবে।',
       highlights: [
-        { value: 'রিয়েল-টাইম', label: 'তাৎক্ষণিক ক্লাউড সিঙ্ক' },
-        { value: 'EN / বাংলা', label: 'দ্বিভাষিক ইন্টারফেস' },
-        { value: 'লাইট ও ডার্ক', label: 'চোখের আরামদায়ক থিম' },
+        { value: 'রিয়েল-টাইম', label: 'Google সাইন-ইনে তাৎক্ষণিক সিঙ্ক' },
+        { value: 'EN / বাংলা', label: 'সম্পূর্ণ দ্বিভাষিক ইন্টারফেস' },
+        { value: 'PWA প্রস্তুত', label: 'মোবাইল ও ডেস্কটপে ইনস্টলযোগ্য' },
       ],
+      previewLabelFocus: 'ফোকাস টাইমার',
+      previewLabelCgpa: 'লাইভ সিজিপিএ',
+      previewLabelWeek: 'সাপ্তাহিক ছন্দ',
       privacyTitle: 'আপনার পড়াশোনার তথ্য শুধুই আপনার।',
       privacyDesc:
-        'Google দিয়ে নিরাপদে সাইন ইন করুন। কোনো বিজ্ঞাপন, থার্ড-পার্টি ট্র্যাকার বা সিক্রেট কী প্রয়োজন নেই।',
-      footerCopy: 'স্টাডি হাব — মনোযোগী বিশ্ববিদ্যালয় পড়াশোনার জন্য তৈরি।',
+        'Google দিয়ে নিরাপদে সাইন ইন করুন। ব্যক্তিগত সকল রেকর্ড ডাটাবেস রুলস দ্বারা কেবল মালিকের জন্য সীমাবদ্ধ।',
+      footerCopy: 'পাঠশালা — মনোযোগী বিশ্ববিদ্যালয় পড়াশোনার জন্য তৈরি।',
       authErrorTitle: 'সাইন ইন সম্পন্ন হয়নি',
       authPopupClosed: 'সাইন ইন সম্পন্ন হওয়ার আগেই উইন্ডো বন্ধ হয়ে গেছে। আবার চেষ্টা করুন।',
     },
@@ -654,13 +950,14 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       allCaughtUp: 'সব টাস্ক সম্পন্ন হয়েছে',
       allCaughtUpDesc: 'এই মুহূর্তে কোনো বাকি কাজ নেই। নতুন অ্যাসাইনমেন্ট থাকলে যোগ করুন।',
       quickAddNote: 'নতুন নোট',
+      quickFocus: 'ফোকাস',
       nextClass: 'পরবর্তী',
       completedAll: 'সব নির্ধারিত কাজ শেষ',
     },
     admin: {
       title: 'অ্যাডমিন প্যানেল',
       subtitle: 'নিবন্ধিত শিক্ষার্থী তালিকা দেখুন এবং ড্যাশবোর্ডে ঘোষণা প্রকাশ করুন।',
-      privacyNotice: 'ডাটাবেস সিকিউরিটি রুলস অনুযায়ী শিক্ষার্থীদের ব্যক্তিগত নোট, টাস্ক বা রুটিন অ্যাডমিন দেখতে পারবেন না।',
+      privacyNotice: 'ডাটাবেস সিকিউরিটি রুলস অনুযায়ী শিক্ষার্থীদের ব্যক্তিগত নোট, টাস্ক, রুটিন, ফোকাস ইতিহাস বা সিজিপিএ অ্যাডমিন দেখতে পারবেন না।',
       totalUsers: 'মোট ব্যবহারকারী',
       activeRecently: 'সক্রিয় (৭ দিন)',
       publishedAnnouncements: 'ঘোষণা সংখ্যা',
@@ -874,7 +1171,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       seededToast: 'নমুনা ডেটা যোগ করা হয়েছে',
     },
     errorBoundary: {
-      title: 'স্টাডি হাব-এ একটি ত্রুটি ঘটেছে',
+      title: 'পাঠশালা-এ একটি ত্রুটি ঘটেছে',
       description: 'অপ্রত্যাশিত সমস্যার কারণে এই পেজটি বন্ধ হয়েছে। রিলোড করলে সাধারণত ঠিক হয়ে যায়।',
       reload: 'অ্যাপ রিলোড করুন',
     },

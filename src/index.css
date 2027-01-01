@@ -19,50 +19,64 @@
   }
 
   body {
-    @apply bg-[#F4F6FA] text-slate-900 dark:bg-[#0B1020] dark:text-slate-100 transition-colors duration-300;
+    @apply bg-[#F3F6FA] text-slate-900 dark:bg-[#080D1A] dark:text-slate-100 transition-colors duration-200;
     min-height: 100dvh;
+    overflow-x: hidden;
   }
 }
 
-/* Soft ambient glass canvas backdrops */
+/* Refined calm indigo -> cerulean -> teal ambient canvas */
 .study-canvas {
-  background-color: #F4F6FA;
+  background-color: #F3F6FA;
   background-image:
-    radial-gradient(at 8% 4%, rgba(99, 102, 241, 0.11) 0px, transparent 48%),
-    radial-gradient(at 92% 10%, rgba(14, 165, 233, 0.09) 0px, transparent 46%),
-    radial-gradient(at 50% 96%, rgba(16, 185, 129, 0.07) 0px, transparent 52%);
+    radial-gradient(at 6% 4%, rgba(40, 35, 110, 0.09) 0px, transparent 48%),
+    radial-gradient(at 92% 8%, rgba(14, 165, 183, 0.11) 0px, transparent 44%),
+    radial-gradient(at 52% 96%, rgba(56, 189, 248, 0.08) 0px, transparent 52%);
 }
 
 .dark .study-canvas {
-  background-color: #0B1020;
+  background-color: #080D1A;
   background-image:
-    radial-gradient(at 10% 6%, rgba(99, 102, 241, 0.18) 0px, transparent 48%),
-    radial-gradient(at 90% 12%, rgba(14, 165, 233, 0.13) 0px, transparent 46%),
-    radial-gradient(at 52% 96%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+    radial-gradient(at 8% 4%, rgba(79, 70, 229, 0.2) 0px, transparent 46%),
+    radial-gradient(at 92% 10%, rgba(14, 165, 183, 0.16) 0px, transparent 45%),
+    radial-gradient(at 50% 96%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
 }
 
-/* Refined glassmorphism surfaces */
+/* Performance-tuned glassmorphism: lighter blur on small mobile screens for 60fps on low-end phones */
 .glass-panel {
-  @apply bg-white/75 dark:bg-slate-900/65 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 shadow-[0_10px_35px_-12px_rgba(15,23,42,0.08)] dark:shadow-[0_12px_40px_-12px_rgba(0,0,0,0.45)];
+  @apply bg-white/82 dark:bg-[#0F172A]/78 backdrop-blur-md sm:backdrop-blur-xl border border-slate-200/80 dark:border-white/[0.09] shadow-[0_10px_32px_-12px_rgba(15,23,42,0.08)] dark:shadow-[0_14px_40px_-14px_rgba(0,0,0,0.55)];
 }
 
 .glass-panel-subtle {
-  @apply bg-white/60 dark:bg-slate-900/50 backdrop-blur-lg border border-slate-200/70 dark:border-white/[0.08];
+  @apply bg-white/65 dark:bg-[#0F172A]/55 backdrop-blur-sm sm:backdrop-blur-lg border border-slate-200/70 dark:border-white/[0.07];
 }
 
 .glass-input {
-  @apply w-full rounded-xl bg-white/80 dark:bg-slate-950/60 border border-slate-200 dark:border-white/10 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/35 focus:border-indigo-500 transition-colors;
+  @apply w-full rounded-xl bg-white/90 dark:bg-slate-950/70 border border-slate-200 dark:border-white/[0.11] px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/35 focus:border-indigo-500 transition-colors;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Hide scrollbars cleanly where horizontal tab scrolling is used on narrow mobile screens */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+.brand-gradient-text {
+  background-image: linear-gradient(120deg, #28236E 0%, #1E4E8C 50%, #0EA5B7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .brand-gradient-text {
+  background-image: linear-gradient(120deg, #A5B4FC 0%, #7DD3FC 55%, #5EEAD4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }

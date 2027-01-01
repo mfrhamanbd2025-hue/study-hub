@@ -4,6 +4,7 @@ import { Globe, Lock, LogOut, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { BLUEPRINT_LIMITS, type LanguageCode, type ThemeMode } from '../types/models';
+import { PWAInstallButton } from '../components/ui/PWAInstallButton';
 
 export function ProfilePage() {
   const {
@@ -115,9 +116,12 @@ export function ProfilePage() {
 
       {/* Preferences: Theme & Language */}
       <section className="glass-panel rounded-3xl p-6 space-y-6">
-        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-          {t.profile.preferences}
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            {t.profile.preferences}
+          </h2>
+          <PWAInstallButton compact />
+        </div>
 
         {/* Theme Switch */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

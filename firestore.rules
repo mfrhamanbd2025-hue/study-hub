@@ -146,6 +146,31 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    // Validation Blueprint: FocusSession (Pomodoro history)
+    function isValidFocusSession(data, uid) {
+      return data.keys().hasAll(['ownerId', 'durationMinutes', 'subject', 'date', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'durationMinutes', 'subject', 'date', 'createdAt'])
+        && data.ownerId is string && data.ownerId == uid && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 180
+        && data.subject is string && data.subject.size() <= 80
+        && data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: CgpaCourse
+    function isValidCgpaCourse(data, uid) {
+      return data.keys().hasAll(['ownerId', 'code', 'name', 'semester', 'credits', 'gradePoint', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'code', 'name', 'semester', 'credits', 'gradePoint', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == uid && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.code is string && data.code.size() <= 24
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.semester is string && data.semester.size() <= 60
+        && (data.credits is int || data.credits is float) && data.credits > 0 && data.credits <= 15
+        && (data.gradePoint is int || data.gradePoint is float) && data.gradePoint >= 0 && data.gradePoint <= 4
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // Announcements: readable by all signed-in users, writable strictly by verified admin
     match /announcements/{announcementId} {
       allow get: if isSignedIn() && isValidId(announcementId);
@@ -227,10 +252,8 @@ service cloud.firestore {
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
           && (
-            // Action: Toggle completion
             incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt'])
             ||
-            // Action: Edit task details
             incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'course', 'deadline', 'priority', 'completed', 'updatedAt'])
           )
           && hasValidParentProfile(uid);
@@ -264,10 +287,7 @@ service cloud.firestore {
           && incoming().ownerId == existing().ownerId
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
-          && (
-            // Action: Edit scheduled class
-            incoming().diff(existing()).affectedKeys().hasOnly(['courseCode', 'courseTitle', 'instructor', 'room', 'dayOfWeek', 'startTime', 'endTime', 'color', 'updatedAt'])
-          )
+          && incoming().diff(existing()).affectedKeys().hasOnly(['courseCode', 'courseTitle', 'instructor', 'room', 'dayOfWeek', 'startTime', 'endTime', 'color', 'updatedAt'])
           && hasValidParentProfile(uid);
 
         allow delete: if isVerifiedUser()
@@ -300,10 +320,8 @@ service cloud.firestore {
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
           && (
-            // Action: Toggle pin status
             incoming().diff(existing()).affectedKeys().hasOnly(['pinned', 'updatedAt'])
             ||
-            // Action: Edit note
             incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'subject', 'pinned', 'updatedAt'])
           )
           && hasValidParentProfile(uid);
@@ -312,6 +330,60 @@ service cloud.firestore {
           && isOwner(uid)
           && isValidId(uid)
           && isValidId(noteId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // Subcollection: Private Pomodoro Focus Sessions (strictly owner-only; admin excluded)
+      match /focusSessions/{sessionId} {
+        allow get: if isOwner(uid) && isValidId(uid) && isValidId(sessionId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(uid) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isOwner(uid)
+          && isValidId(uid)
+          && isValidId(sessionId)
+          && isValidFocusSession(incoming(), uid)
+          && incoming().createdAt == request.time
+          && hasValidParentProfile(uid);
+
+        allow update: if false;
+
+        allow delete: if isVerifiedUser()
+          && isOwner(uid)
+          && isValidId(uid)
+          && isValidId(sessionId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // Subcollection: Private CGPA Courses (strictly owner-only; admin excluded)
+      match /cgpaCourses/{courseId} {
+        allow get: if isOwner(uid) && isValidId(uid) && isValidId(courseId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(uid) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isOwner(uid)
+          && isValidId(uid)
+          && isValidId(courseId)
+          && isValidCgpaCourse(incoming(), uid)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasValidParentProfile(uid);
+
+        allow update: if isVerifiedUser()
+          && isOwner(uid)
+          && isValidId(uid)
+          && isValidId(courseId)
+          && isValidCgpaCourse(incoming(), uid)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['code', 'name', 'semester', 'credits', 'gradePoint', 'updatedAt'])
+          && hasValidParentProfile(uid);
+
+        allow delete: if isVerifiedUser()
+          && isOwner(uid)
+          && isValidId(uid)
+          && isValidId(courseId)
           && existing().ownerId == request.auth.uid;
       }
     }

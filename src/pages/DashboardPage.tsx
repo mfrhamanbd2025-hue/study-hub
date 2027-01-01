@@ -10,6 +10,7 @@ import {
   MapPin,
   Megaphone,
   Plus,
+  Timer,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useStudyData } from '../context/StudyDataContext';
@@ -32,6 +33,7 @@ import { Checkmark } from '../components/ui/Checkmark';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ProgressRing } from '../components/ui/ProgressRing';
 import { DashboardSkeleton } from '../components/ui/Skeleton';
+import { WeeklyProgressChart } from '../components/ui/WeeklyProgressChart';
 
 interface DashboardPageProps {
   onNavigate: (page: PageRoute) => void;
@@ -43,6 +45,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
     tasks,
     classes,
     notes,
+    focusSessions,
     announcements,
     loading,
     error,
@@ -152,6 +155,16 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 <FileText className="h-4 w-4" />
                 <span>{t.dashboard.quickAddNote}</span>
               </motion.button>
+              <motion.button
+                type="button"
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => onNavigate('focus')}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200/80 bg-teal-50/75 px-3.5 py-2 text-xs sm:text-sm font-medium text-teal-800 transition-colors hover:bg-teal-100 dark:border-teal-400/25 dark:bg-teal-400/15 dark:text-teal-200 dark:hover:bg-teal-400/25 whitespace-nowrap"
+              >
+                <Timer className="h-4 w-4" />
+                <span>{t.dashboard.quickFocus}</span>
+              </motion.button>
             </div>
           </div>
 
@@ -206,6 +219,9 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
           />
         </div>
       </div>
+
+      {/* Weekly Progress Chart */}
+      <WeeklyProgressChart focusSessions={focusSessions} tasks={tasks} />
 
       {/* Live Announcements from Admin */}
       {announcements.length > 0 && (

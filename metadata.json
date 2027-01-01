@@ -1,6 +1,6 @@
 {
-  "name": "Study Hub",
-  "description": "A serene, real-time academic planner for university students with Google sign-in, task tracking, weekly class routines, searchable notes, and bilingual English/Bangla support.",
+  "name": "Pathshala",
+  "description": "An installable academic planner for university students with Google sign-in, Pomodoro focus timer, deadline calendar, CGPA calculator, weekly class routines, searchable notes, and bilingual English/Bangla support.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

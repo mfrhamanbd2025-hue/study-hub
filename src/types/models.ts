@@ -2,7 +2,16 @@ import type { Timestamp } from 'firebase/firestore';
 
 export type ThemeMode = 'light' | 'dark';
 export type LanguageCode = 'en' | 'bn';
-export type PageRoute = 'dashboard' | 'tasks' | 'routine' | 'notes' | 'profile' | 'admin';
+export type PageRoute =
+  | 'dashboard'
+  | 'tasks'
+  | 'routine'
+  | 'calendar'
+  | 'focus'
+  | 'cgpa'
+  | 'notes'
+  | 'profile'
+  | 'admin';
 export type TaskPriority = 'low' | 'medium' | 'high';
 export type AnnouncementPriority = 'normal' | 'important' | 'urgent';
 export type DayOfWeek =
@@ -45,6 +54,19 @@ export const CLASS_COLORS: readonly ClassColor[] = [
   'slate',
 ];
 
+export const GRADE_SCALE_PRESETS: readonly { label: string; point: number }[] = [
+  { label: 'A+', point: 4.0 },
+  { label: 'A', point: 3.75 },
+  { label: 'A-', point: 3.5 },
+  { label: 'B+', point: 3.25 },
+  { label: 'B', point: 3.0 },
+  { label: 'B-', point: 2.75 },
+  { label: 'C+', point: 2.5 },
+  { label: 'C', point: 2.25 },
+  { label: 'D', point: 2.0 },
+  { label: 'F', point: 0.0 },
+];
+
 /** Mirrors firebase-blueprint.json constraints verbatim for validation synchronicity. */
 export const BLUEPRINT_LIMITS = {
   id: { min: 1, max: 128, pattern: /^[a-zA-Z0-9_-]+$/ },
@@ -68,6 +90,13 @@ export const BLUEPRINT_LIMITS = {
   noteTitle: { min: 1, max: 160 },
   noteContent: { max: 8000 },
   noteSubject: { max: 80 },
+  focusSubject: { max: 80 },
+  focusMinutes: { min: 1, max: 180 },
+  cgpaCode: { max: 24 },
+  cgpaName: { min: 1, max: 120 },
+  cgpaSemester: { max: 60 },
+  cgpaCredits: { min: 0.5, max: 15 },
+  cgpaGradePoint: { min: 0, max: 4 },
 } as const;
 
 export interface UserProfile {
@@ -131,6 +160,27 @@ export interface NoteItem {
   content: string;
   subject: string;
   pinned: boolean;
+  createdAt: Timestamp | null;
+  updatedAt: Timestamp | null;
+}
+
+export interface FocusSessionItem {
+  id: string;
+  ownerId: string;
+  durationMinutes: number;
+  subject: string;
+  date: string;
+  createdAt: Timestamp | null;
+}
+
+export interface CgpaCourseItem {
+  id: string;
+  ownerId: string;
+  code: string;
+  name: string;
+  semester: string;
+  credits: number;
+  gradePoint: number;
   createdAt: Timestamp | null;
   updatedAt: Timestamp | null;
 }

@@ -38,9 +38,10 @@ export function ProgressRing({
         role="img"
       >
         <defs>
-          <linearGradient id="studyhub-ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <linearGradient id="pathshala-ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#4F46E5" />
-            <stop offset="100%" stopColor="#0EA5E9" />
+            <stop offset="55%" stopColor="#1E4E8C" />
+            <stop offset="100%" stopColor="#0EA5B7" />
           </linearGradient>
         </defs>
         <circle
@@ -57,7 +58,7 @@ export function ProgressRing({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="url(#studyhub-ring-gradient)"
+          stroke="url(#pathshala-ring-gradient)"
           strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeDasharray={circumference}

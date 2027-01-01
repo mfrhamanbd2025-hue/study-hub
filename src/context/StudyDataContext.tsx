@@ -26,9 +26,11 @@ import {
   BLUEPRINT_LIMITS,
   type AnnouncementItem,
   type AnnouncementPriority,
+  type CgpaCourseItem,
   type ClassColor,
   type ClassItem,
   type DayOfWeek,
+  type FocusSessionItem,
   type NoteItem,
   type TaskItem,
   type TaskPriority,
@@ -67,10 +69,26 @@ export interface AnnouncementInput {
   priority: AnnouncementPriority;
 }
 
+export interface FocusSessionInput {
+  durationMinutes: number;
+  subject: string;
+  date: string;
+}
+
+export interface CgpaCourseInput {
+  code: string;
+  name: string;
+  semester: string;
+  credits: number;
+  gradePoint: number;
+}
+
 interface StudyDataContextValue {
   tasks: TaskItem[];
   classes: ClassItem[];
   notes: NoteItem[];
+  focusSessions: FocusSessionItem[];
+  cgpaCourses: CgpaCourseItem[];
   announcements: AnnouncementItem[];
   loading: boolean;
   error: string | null;
@@ -86,6 +104,11 @@ interface StudyDataContextValue {
   updateNote: (id: string, input: NoteInput & { pinned: boolean }) => Promise<void>;
   togglePinNote: (id: string, pinned: boolean) => Promise<void>;
   deleteNote: (id: string) => Promise<void>;
+  addFocusSession: (input: FocusSessionInput) => Promise<void>;
+  deleteFocusSession: (id: string) => Promise<void>;
+  addCgpaCourse: (input: CgpaCourseInput) => Promise<void>;
+  updateCgpaCourse: (id: string, input: CgpaCourseInput) => Promise<void>;
+  deleteCgpaCourse: (id: string) => Promise<void>;
   addAnnouncement: (input: AnnouncementInput) => Promise<void>;
   updateAnnouncement: (id: string, input: AnnouncementInput) => Promise<void>;
   deleteAnnouncement: (id: string) => Promise<void>;
@@ -105,6 +128,8 @@ export function StudyDataProvider({ children }: { children: ReactNode }) {
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [notes, setNotes] = useState<NoteItem[]>([]);
+  const [focusSessions, setFocusSessions] = useState<FocusSessionItem[]>([]);
+  const [cgpaCourses, setCgpaCourses] = useState<CgpaCourseItem[]>([]);
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [tasksLoaded, setTasksLoaded] = useState(false);
   const [classesLoaded, setClassesLoaded] = useState(false);
@@ -120,6 +145,8 @@ export function StudyDataProvider({ children }: { children: ReactNode }) {
         setTasks([]);
         setClasses([]);
         setNotes([]);
+        setFocusSessions([]);
+        setCgpaCourses([]);
         setAnnouncements([]);
         setTasksLoaded(false);
         setClassesLoaded(false);
@@ -255,11 +282,65 @@ export function StudyDataProvider({ children }: { children: ReactNode }) {
       }
     );
 
+    const focusPath = `users/${uid}/focusSessions`;
+    const focusQuery = query(
+      collection(db, 'users', uid, 'focusSessions'),
+      where('ownerId', '==', uid),
+      limit(150)
+    );
+
+    const unsubFocus = onSnapshot(
+      focusQuery,
+      (snapshot) => {
+        const items: FocusSessionItem[] = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<FocusSessionItem, 'id'>),
+        }));
+        items.sort((a, b) => {
+          const aTime = a.createdAt?.toMillis?.() ?? 0;
+          const bTime = b.createdAt?.toMillis?.() ?? 0;
+          return bTime - aTime;
+        });
+        setFocusSessions(items);
+      },
+      (err) => {
+        handleFirestoreError(err, OperationType.LIST, focusPath);
+      }
+    );
+
+    const cgpaPath = `users/${uid}/cgpaCourses`;
+    const cgpaQuery = query(
+      collection(db, 'users', uid, 'cgpaCourses'),
+      where('ownerId', '==', uid),
+      limit(150)
+    );
+
+    const unsubCgpa = onSnapshot(
+      cgpaQuery,
+      (snapshot) => {
+        const items: CgpaCourseItem[] = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<CgpaCourseItem, 'id'>),
+        }));
+        items.sort((a, b) => {
+          const semCmp = (a.semester || '').localeCompare(b.semester || '');
+          if (semCmp !== 0) return semCmp;
+          return a.name.localeCompare(b.name);
+        });
+        setCgpaCourses(items);
+      },
+      (err) => {
+        handleFirestoreError(err, OperationType.LIST, cgpaPath);
+      }
+    );
+
     return () => {
       unsubTasks();
       unsubClasses();
       unsubNotes();
       unsubAnnouncements();
+      unsubFocus();
+      unsubCgpa();
     };
   }, [authReady, uid, profileReady, syncEpoch]);
 
@@ -633,6 +714,113 @@ export function StudyDataProvider({ children }: { children: ReactNode }) {
     [uid]
   );
 
+  const addFocusSession = useCallback(
+    async (input: FocusSessionInput) => {
+      if (!uid) return;
+      const path = `users/${uid}/focusSessions`;
+      const minutes = Math.max(
+        BLUEPRINT_LIMITS.focusMinutes.min,
+        Math.min(BLUEPRINT_LIMITS.focusMinutes.max, Math.round(input.durationMinutes))
+      );
+      try {
+        await addDoc(collection(db, 'users', uid, 'focusSessions'), {
+          ownerId: uid,
+          durationMinutes: minutes,
+          subject: clampString(input.subject, BLUEPRINT_LIMITS.focusSubject.max),
+          date: input.date,
+          createdAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, path);
+      }
+    },
+    [uid]
+  );
+
+  const deleteFocusSession = useCallback(
+    async (id: string) => {
+      if (!uid) return;
+      const path = `users/${uid}/focusSessions/${id}`;
+      try {
+        await deleteDoc(doc(db, 'users', uid, 'focusSessions', id));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, path);
+      }
+    },
+    [uid]
+  );
+
+  const addCgpaCourse = useCallback(
+    async (input: CgpaCourseInput) => {
+      if (!uid) return;
+      const path = `users/${uid}/cgpaCourses`;
+      const credits = Math.max(
+        BLUEPRINT_LIMITS.cgpaCredits.min,
+        Math.min(BLUEPRINT_LIMITS.cgpaCredits.max, Number(input.credits))
+      );
+      const gradePoint = Math.max(
+        BLUEPRINT_LIMITS.cgpaGradePoint.min,
+        Math.min(BLUEPRINT_LIMITS.cgpaGradePoint.max, Number(input.gradePoint))
+      );
+      try {
+        await addDoc(collection(db, 'users', uid, 'cgpaCourses'), {
+          ownerId: uid,
+          code: clampString(input.code, BLUEPRINT_LIMITS.cgpaCode.max),
+          name: clampString(input.name, BLUEPRINT_LIMITS.cgpaName.max),
+          semester: clampString(input.semester, BLUEPRINT_LIMITS.cgpaSemester.max),
+          credits,
+          gradePoint,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, path);
+      }
+    },
+    [uid]
+  );
+
+  const updateCgpaCourse = useCallback(
+    async (id: string, input: CgpaCourseInput) => {
+      if (!uid) return;
+      const path = `users/${uid}/cgpaCourses/${id}`;
+      const credits = Math.max(
+        BLUEPRINT_LIMITS.cgpaCredits.min,
+        Math.min(BLUEPRINT_LIMITS.cgpaCredits.max, Number(input.credits))
+      );
+      const gradePoint = Math.max(
+        BLUEPRINT_LIMITS.cgpaGradePoint.min,
+        Math.min(BLUEPRINT_LIMITS.cgpaGradePoint.max, Number(input.gradePoint))
+      );
+      try {
+        await updateDoc(doc(db, 'users', uid, 'cgpaCourses', id), {
+          code: clampString(input.code, BLUEPRINT_LIMITS.cgpaCode.max),
+          name: clampString(input.name, BLUEPRINT_LIMITS.cgpaName.max),
+          semester: clampString(input.semester, BLUEPRINT_LIMITS.cgpaSemester.max),
+          credits,
+          gradePoint,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, path);
+      }
+    },
+    [uid]
+  );
+
+  const deleteCgpaCourse = useCallback(
+    async (id: string) => {
+      if (!uid) return;
+      const path = `users/${uid}/cgpaCourses/${id}`;
+      try {
+        await deleteDoc(doc(db, 'users', uid, 'cgpaCourses', id));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, path);
+      }
+    },
+    [uid]
+  );
+
   const loading = Boolean(uid) && (!profileReady || !tasksLoaded || !classesLoaded || !notesLoaded);
 
   const value = useMemo<StudyDataContextValue>(
@@ -640,6 +828,8 @@ export function StudyDataProvider({ children }: { children: ReactNode }) {
       tasks,
       classes,
       notes,
+      focusSessions,
+      cgpaCourses,
       announcements,
       loading,
       error,
@@ -655,6 +845,11 @@ export function StudyDataProvider({ children }: { children: ReactNode }) {
       updateNote,
       togglePinNote,
       deleteNote,
+      addFocusSession,
+      deleteFocusSession,
+      addCgpaCourse,
+      updateCgpaCourse,
+      deleteCgpaCourse,
       addAnnouncement,
       updateAnnouncement,
       deleteAnnouncement,
@@ -664,6 +859,8 @@ export function StudyDataProvider({ children }: { children: ReactNode }) {
       tasks,
       classes,
       notes,
+      focusSessions,
+      cgpaCourses,
       announcements,
       loading,
       error,
@@ -679,6 +876,11 @@ export function StudyDataProvider({ children }: { children: ReactNode }) {
       updateNote,
       togglePinNote,
       deleteNote,
+      addFocusSession,
+      deleteFocusSession,
+      addCgpaCourse,
+      updateCgpaCourse,
+      deleteCgpaCourse,
       addAnnouncement,
       updateAnnouncement,
       deleteAnnouncement,

@@ -3,18 +3,22 @@ import { motion } from 'framer-motion';
 import {
   AlertCircle,
   ArrowRight,
-  BookOpen,
   CalendarDays,
-  CheckSquare,
-  FileText,
+  GraduationCap,
   Lock,
   Moon,
   Sun,
+  Timer,
 } from 'lucide-react';
+import { PathshalaLogo } from '../components/ui/PathshalaLogo';
+import { PWAInstallButton } from '../components/ui/PWAInstallButton';
 import { useAuth } from '../context/AuthContext';
+import { toBanglaDigits } from '../lib/utils';
 
 const HERO_IMAGE = '/src/assets/images/study_hub_hero_desk_1798798716629.jpg';
 const LIBRARY_IMAGE = '/src/assets/images/study_hub_library_ambient_1798798716723.jpg';
+
+const PREVIEW_BARS = [42, 68, 55, 88, 62, 95, 76];
 
 function GoogleMark() {
   return (
@@ -45,18 +49,21 @@ export function LandingPage() {
   const [heroImgError, setHeroImgError] = useState(false);
   const [libraryImgError, setLibraryImgError] = useState(false);
 
-  const featureIcons = [CheckSquare, CalendarDays, FileText];
+  const featureIcons = [CalendarDays, Timer, GraduationCap];
+  const sampleTimer = language === 'bn' ? toBanglaDigits('25:00') : '25:00';
+  const sampleGpa = language === 'bn' ? toBanglaDigits('3.82') : '3.82';
 
   return (
     <div className="study-canvas min-h-dvh">
       {/* Top Bar: strict 3-zone contract */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/75 backdrop-blur-xl dark:border-white/10 dark:bg-[#0B1020]/75">
+      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md sm:backdrop-blur-xl dark:border-white/10 dark:bg-[#080D1A]/80">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
           <a
             href="#top"
-            className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0"
+            className="flex items-center gap-2.5 text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0"
           >
-            {t.appName}
+            <PathshalaLogo className="h-8.5 w-8.5 rounded-[9px] shadow-sm shadow-indigo-900/20" />
+            <span>{t.appName}</span>
           </a>
 
           <nav
@@ -98,18 +105,21 @@ export function LandingPage() {
 
       <main id="top" className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Hero Split */}
-        <section className="grid items-stretch gap-8 py-12 sm:py-16 lg:grid-cols-12 lg:gap-12 lg:py-20">
+        <section className="grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:gap-12 lg:py-20">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-col justify-center lg:col-span-6"
           >
-            <p className="text-sm font-medium text-indigo-600 dark:text-indigo-400">
+            <p className="text-sm font-medium text-indigo-600 dark:text-teal-300">
               {t.landing.heroKicker}
             </p>
-            <h1 className="mt-3 text-balance text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08] dark:text-white">
-              {t.landing.heroTitle}
+            <h1 className="mt-3 text-balance text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl lg:text-[3.4rem] lg:leading-[1.08] dark:text-white">
+              <span className="brand-gradient-text">{t.appName}</span>
+              <span className="block mt-1.5 text-slate-900 dark:text-white">
+                {t.landing.heroTitle}
+              </span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
               {t.landing.heroSubtitle}
@@ -136,7 +146,7 @@ export function LandingPage() {
                 whileTap={{ scale: 0.97 }}
                 onClick={() => void signInWithGoogle()}
                 disabled={signingIn}
-                className="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition-colors hover:bg-indigo-500 disabled:opacity-60 whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#28236E] via-[#1E4E8C] to-[#0EA5B7] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-900/25 transition-opacity hover:opacity-95 disabled:opacity-60 whitespace-nowrap"
               >
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white">
                   <GoogleMark />
@@ -148,37 +158,99 @@ export function LandingPage() {
                 href="#features"
                 whileHover={{ y: -1 }}
                 whileTap={{ scale: 0.98 }}
-                className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white/75 px-5 py-3.5 text-sm font-medium text-slate-700 backdrop-blur-lg transition-colors hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white/75 px-5 py-3.5 text-sm font-medium text-slate-700 backdrop-blur-md transition-colors hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10 whitespace-nowrap"
               >
                 <span>{t.landing.heroSecondaryCta}</span>
                 <ArrowRight className="h-4 w-4" />
               </motion.a>
+
+              <PWAInstallButton className="py-3.5 rounded-2xl" />
             </div>
           </motion.div>
 
+          {/* Hero Visual + Clean Animated Preview Cards */}
           <motion.div
             initial={{ opacity: 0, y: 18, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.4, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-6"
+            className="relative lg:col-span-6"
           >
-            <div className="glass-panel relative h-full min-h-[280px] overflow-hidden rounded-[2rem] p-2.5 sm:min-h-[360px]">
+            <div className="glass-panel relative overflow-hidden rounded-[2rem] p-2.5">
               {!heroImgError ? (
                 <img
                   src={HERO_IMAGE}
                   alt="Minimalist sunlit university student desk with laptop and open notebook"
                   referrerPolicy="no-referrer"
                   onError={() => setHeroImgError(true)}
-                  className="h-full w-full rounded-[1.5rem] object-cover aspect-[4/3] lg:aspect-auto"
+                  className="h-full min-h-[290px] w-full rounded-[1.5rem] object-cover aspect-[4/3] sm:min-h-[370px]"
                 />
               ) : (
-                <div className="flex h-full min-h-[280px] w-full flex-col items-center justify-center rounded-[1.5rem] bg-gradient-to-br from-indigo-500/15 via-sky-500/10 to-slate-200/60 p-8 text-center dark:from-indigo-500/20 dark:via-sky-500/15 dark:to-slate-900">
-                  <BookOpen className="h-12 w-12 text-indigo-600 dark:text-indigo-300" />
+                <div className="flex min-h-[290px] w-full flex-col items-center justify-center rounded-[1.5rem] bg-gradient-to-br from-indigo-500/15 via-sky-500/10 to-slate-200/60 p-8 text-center sm:min-h-[370px] dark:from-indigo-500/20 dark:via-sky-500/15 dark:to-slate-900">
+                  <PathshalaLogo className="h-14 w-14" />
                   <p className="mt-4 text-lg font-semibold text-slate-900 dark:text-slate-100">
                     {t.appName}
                   </p>
                 </div>
               )}
+
+              {/* Subtle bottom scrim for crisp floating previews */}
+              <div className="pointer-events-none absolute inset-2.5 rounded-[1.5rem] bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
+
+              {/* Animated preview strip inside frame */}
+              <div className="relative sm:absolute sm:inset-x-5 sm:bottom-5 mt-3 sm:mt-0 grid grid-cols-3 gap-2.5">
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35, delay: 0.2 }}
+                  className="rounded-2xl border border-slate-200/80 bg-white/90 p-3 backdrop-blur-md dark:border-white/15 dark:bg-slate-900/85"
+                >
+                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-indigo-600 dark:text-teal-300">
+                    <Timer className="h-3.5 w-3.5" />
+                    <span className="truncate">{t.landing.previewLabelFocus}</span>
+                  </div>
+                  <p className="mt-1 text-lg font-semibold tracking-tight text-slate-900 tabular-nums dark:text-white">
+                    {sampleTimer}
+                  </p>
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35, delay: 0.28 }}
+                  className="rounded-2xl border border-slate-200/80 bg-white/90 p-3 backdrop-blur-md dark:border-white/15 dark:bg-slate-900/85"
+                >
+                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-indigo-600 dark:text-indigo-300">
+                    <GraduationCap className="h-3.5 w-3.5" />
+                    <span className="truncate">{t.landing.previewLabelCgpa}</span>
+                  </div>
+                  <p className="mt-1 text-lg font-semibold tracking-tight text-slate-900 tabular-nums dark:text-white">
+                    {sampleGpa}
+                  </p>
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35, delay: 0.36 }}
+                  className="rounded-2xl border border-slate-200/80 bg-white/90 p-3 backdrop-blur-md dark:border-white/15 dark:bg-slate-900/85"
+                >
+                  <p className="truncate text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                    {t.landing.previewLabelWeek}
+                  </p>
+                  <div className="mt-1.5 flex h-6 items-end gap-1">
+                    {PREVIEW_BARS.map((height, i) => (
+                      <motion.span
+                        key={i}
+                        initial={{ scaleY: 0 }}
+                        animate={{ scaleY: height / 100 }}
+                        transition={{ duration: 0.4, delay: 0.35 + i * 0.04, ease: [0.16, 1, 0.3, 1] }}
+                        style={{ originY: 1 }}
+                        className="h-full flex-1 rounded-sm bg-gradient-to-t from-indigo-600 to-teal-400"
+                      />
+                    ))}
+                  </div>
+                </motion.div>
+              </div>
             </div>
           </motion.div>
         </section>
@@ -187,10 +259,7 @@ export function LandingPage() {
         <section className="glass-panel rounded-3xl px-6 py-7 sm:px-8">
           <div className="grid gap-6 sm:grid-cols-3 sm:divide-x sm:divide-slate-200/80 dark:sm:divide-white/10">
             {t.landing.highlights.map((item, idx) => (
-              <div
-                key={item.value}
-                className={`${idx > 0 ? 'sm:pl-8' : ''}`}
-              >
+              <div key={item.value} className={idx > 0 ? 'sm:pl-8' : ''}>
                 <p className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
                   {item.value}
                 </p>
@@ -215,7 +284,7 @@ export function LandingPage() {
 
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {t.landing.features.map((feature, index) => {
-              const Icon = featureIcons[index] ?? BookOpen;
+              const Icon = featureIcons[index] ?? CalendarDays;
               return (
                 <motion.div
                   key={feature.title}
@@ -226,7 +295,7 @@ export function LandingPage() {
                   whileHover={{ y: -3 }}
                   className="glass-panel rounded-3xl p-6 transition-shadow"
                 >
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-600 dark:bg-indigo-400/15 dark:text-indigo-300">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-600 dark:bg-indigo-400/15 dark:text-teal-300">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="mt-5 text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">
