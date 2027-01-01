@@ -1,0 +1,319 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default-deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened global primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Verified admin check enforced strictly at rule level (email + email_verified)
+    function isAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email == 'mf.rhaman.bd2025@gmail.com';
+    }
+
+    function hasValidParentProfile(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid))
+        && get(/databases/$(database)/documents/users/$(uid)).data.uid == request.auth.uid;
+    }
+
+    // Validation Blueprint: UserProfile
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'photoURL',
+          'university', 'department', 'semester',
+          'theme', 'language', 'lastActiveAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'photoURL',
+          'university', 'department', 'semester',
+          'theme', 'language', 'lastActiveAt', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == uid && data.uid == request.auth.uid && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && data.university is string && data.university.size() <= 120
+        && data.department is string && data.department.size() <= 120
+        && data.semester is string && data.semester.size() <= 60
+        && data.theme is string && data.theme in ['light', 'dark']
+        && data.language is string && data.language in ['en', 'bn']
+        && data.lastActiveAt is timestamp
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: Announcement
+    function isValidAnnouncement(data) {
+      return data.keys().hasAll([
+          'authorUid', 'authorName', 'title', 'body', 'priority', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'authorUid', 'authorName', 'title', 'body', 'priority', 'createdAt', 'updatedAt'
+        ])
+        && data.authorUid is string && data.authorUid == request.auth.uid && isValidId(data.authorUid)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 2000
+        && data.priority is string && data.priority in ['normal', 'important', 'urgent']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: Task
+    function isValidTask(data, uid) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'description', 'course',
+          'deadline', 'priority', 'completed', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'description', 'course',
+          'deadline', 'priority', 'completed', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == uid && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.description is string && data.description.size() <= 1000
+        && data.course is string && data.course.size() <= 80
+        && data.deadline is string && data.deadline.size() <= 20 && data.deadline.matches('^$|^\\d{4}-\\d{2}-\\d{2}$')
+        && data.priority is string && data.priority in ['low', 'medium', 'high']
+        && data.completed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: ClassItem
+    function isValidClassItem(data, uid) {
+      return data.keys().hasAll([
+          'ownerId', 'courseCode', 'courseTitle', 'instructor', 'room',
+          'dayOfWeek', 'startTime', 'endTime', 'color', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'courseCode', 'courseTitle', 'instructor', 'room',
+          'dayOfWeek', 'startTime', 'endTime', 'color', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == uid && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.courseCode is string && data.courseCode.size() <= 24
+        && data.courseTitle is string && data.courseTitle.size() >= 1 && data.courseTitle.size() <= 120
+        && data.instructor is string && data.instructor.size() <= 100
+        && data.room is string && data.room.size() <= 60
+        && data.dayOfWeek is string && data.dayOfWeek in ['saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday']
+        && data.startTime is string && data.startTime.size() == 5 && data.startTime.matches('^([01]\\d|2[0-3]):[0-5]\\d$')
+        && data.endTime is string && data.endTime.size() == 5 && data.endTime.matches('^([01]\\d|2[0-3]):[0-5]\\d$')
+        && data.color is string && data.color in ['slate', 'indigo', 'emerald', 'amber', 'rose', 'sky']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: NoteItem
+    function isValidNoteItem(data, uid) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'content', 'subject', 'pinned', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'content', 'subject', 'pinned', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == uid && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.content is string && data.content.size() <= 8000
+        && data.subject is string && data.subject.size() <= 80
+        && data.pinned is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Announcements: readable by all signed-in users, writable strictly by verified admin
+    match /announcements/{announcementId} {
+      allow get: if isSignedIn() && isValidId(announcementId);
+      allow list: if isSignedIn() && resource.data.priority in ['normal', 'important', 'urgent'];
+
+      allow create: if isAdmin()
+        && isValidId(announcementId)
+        && isValidAnnouncement(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(announcementId)
+        && isValidAnnouncement(incoming())
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'priority', 'authorName', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(announcementId);
+    }
+
+    // User profile directory: owner reads/updates own profile; verified admin may list basic profiles only
+    match /users/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin() && resource.data.theme in ['light', 'dark'];
+
+      allow create: if isVerifiedUser()
+        && isOwner(uid)
+        && isValidId(uid)
+        && isValidUserProfile(incoming(), uid)
+        && incoming().lastActiveAt == request.time
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().email == request.auth.token.email;
+
+      allow update: if isVerifiedUser()
+        && isOwner(uid)
+        && isValidId(uid)
+        && isValidUserProfile(incoming(), uid)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update login / activity metadata
+          (incoming().lastActiveAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'lastActiveAt', 'updatedAt']))
+          ||
+          // Action: Update academic profile details
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'university', 'department', 'semester', 'updatedAt'])
+          ||
+          // Action: Update appearance/language preferences
+          incoming().diff(existing()).affectedKeys().hasOnly(['theme', 'language', 'updatedAt'])
+        );
+
+      allow delete: if false;
+
+      // Subcollection: Private Tasks (strictly owner-only; admin intentionally excluded)
+      match /tasks/{taskId} {
+        allow get: if isOwner(uid) && isValidId(uid) && isValidId(taskId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(uid) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isOwner(uid)
+          && isValidId(uid)
+          && isValidId(taskId)
+          && isValidTask(incoming(), uid)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasValidParentProfile(uid);
+
+        allow update: if isVerifiedUser()
+          && isOwner(uid)
+          && isValidId(uid)
+          && isValidId(taskId)
+          && isValidTask(incoming(), uid)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Toggle completion
+            incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt'])
+            ||
+            // Action: Edit task details
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'course', 'deadline', 'priority', 'completed', 'updatedAt'])
+          )
+          && hasValidParentProfile(uid);
+
+        allow delete: if isVerifiedUser()
+          && isOwner(uid)
+          && isValidId(uid)
+          && isValidId(taskId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // Subcollection: Private Weekly Class Routine (strictly owner-only; admin intentionally excluded)
+      match /classes/{classId} {
+        allow get: if isOwner(uid) && isValidId(uid) && isValidId(classId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(uid) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isOwner(uid)
+          && isValidId(uid)
+          && isValidId(classId)
+          && isValidClassItem(incoming(), uid)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasValidParentProfile(uid);
+
+        allow update: if isVerifiedUser()
+          && isOwner(uid)
+          && isValidId(uid)
+          && isValidId(classId)
+          && isValidClassItem(incoming(), uid)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Edit scheduled class
+            incoming().diff(existing()).affectedKeys().hasOnly(['courseCode', 'courseTitle', 'instructor', 'room', 'dayOfWeek', 'startTime', 'endTime', 'color', 'updatedAt'])
+          )
+          && hasValidParentProfile(uid);
+
+        allow delete: if isVerifiedUser()
+          && isOwner(uid)
+          && isValidId(uid)
+          && isValidId(classId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // Subcollection: Private Study Notes (strictly owner-only; admin intentionally excluded)
+      match /notes/{noteId} {
+        allow get: if isOwner(uid) && isValidId(uid) && isValidId(noteId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(uid) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isOwner(uid)
+          && isValidId(uid)
+          && isValidId(noteId)
+          && isValidNoteItem(incoming(), uid)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasValidParentProfile(uid);
+
+        allow update: if isVerifiedUser()
+          && isOwner(uid)
+          && isValidId(uid)
+          && isValidId(noteId)
+          && isValidNoteItem(incoming(), uid)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Toggle pin status
+            incoming().diff(existing()).affectedKeys().hasOnly(['pinned', 'updatedAt'])
+            ||
+            // Action: Edit note
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'subject', 'pinned', 'updatedAt'])
+          )
+          && hasValidParentProfile(uid);
+
+        allow delete: if isVerifiedUser()
+          && isOwner(uid)
+          && isValidId(uid)
+          && isValidId(noteId)
+          && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}
